@@ -1,0 +1,118 @@
+
+plugins {
+    id "java"
+    id "idea"
+    id "io.qameta.allure" version "2.12.0"
+}
+
+group 'github.com.MobileTestFramework'
+version = '2.0'
+
+ext {
+    allureVersion= "2.29.1"
+    restAssured="5.5.5"
+    poi="5.4.1"
+}
+
+repositories {
+    maven { // The google mirror is less flaky than mavenCentral()
+        url "https://maven-central.storage-download.googleapis.com/maven2/"
+    }
+    maven { url "https://packages.confluent.io/maven/" }
+    google()
+    gradlePluginPortal()
+}
+
+allure {
+    version = "2.25.0"
+}
+
+dependencies {
+    implementation 'com.amazonaws:aws-java-sdk-s3:1.12.782'
+    implementation 'io.appium:java-client:9.2.2'
+    implementation 'org.seleniumhq.selenium:selenium-java:4.33.0'
+    implementation 'org.seleniumhq.selenium:selenium-remote-driver:4.30.0'
+    implementation 'org.assertj:assertj-core:3.27.3'
+    implementation 'org.hamcrest:hamcrest-all:1.3'
+    implementation 'org.testng:testng:7.11.0'
+    implementation 'com.googlecode.json-simple:json-simple:1.1.1'
+    implementation group: 'com.relevantcodes', name: 'extentreports', version: '2.41.2'
+    implementation 'commons-io:commons-io:20030203.000550'
+    implementation group: 'net.sourceforge.javacsv', name: 'javacsv', version: '2.0'
+    implementation "org.apache.poi:poi-ooxml:${poi}"
+    implementation "org.apache.poi:poi-excelant:${poi}"
+    implementation "org.apache.poi:poi-scratchpad:${poi}"
+    implementation "org.apache.poi:poi:${poi}"
+    implementation 'org.apache.xmlbeans:xmlbeans:5.3.0'
+    implementation 'com.microsoft.sqlserver:mssql-jdbc:12.10.0.jre11'
+    implementation 'io.qameta.allure:allure-gradle:2.8.1'
+    implementation "io.qameta.allure:allure-testng:${allureVersion}"
+    implementation "io.qameta.allure:allure-rest-assured:${allureVersion}"
+    implementation "io.qameta.allure:allure-attachments:${allureVersion}"
+    implementation "io.rest-assured:rest-assured:${restAssured}"
+    implementation "io.rest-assured:json-schema-validator:${restAssured}"
+    implementation "io.rest-assured:json-path:${restAssured}"
+    implementation 'org.json:json:20250517'
+    implementation 'org.slf4j:slf4j-simple:2.0.17'
+    implementation 'com.konghq:unirest-java:3.14.5'
+    implementation 'com.github.tomakehurst:wiremock:3.0.1'
+    implementation 'net.lightbody.bmp:browsermob-core:2.1.5'
+    implementation 'org.xerial:sqlite-jdbc:3.49.1.0'
+    implementation 'com.google.guava:guava:33.4.6-jre'
+    implementation 'com.typesafe:config:1.4.3'
+    implementation 'org.testcontainers:testcontainers:1.21.1'
+    implementation 'org.projectlombok:lombok:1.18.38'
+    annotationProcessor 'org.projectlombok:lombok:1.18.38'
+    implementation 'com.browserstack:browserstack-java-sdk:1.48.4'
+}
+
+def browserstackSDKArtifact = configurations.compileClasspath.resolvedConfiguration.resolvedArtifacts.find { it.name == 'browserstack-java-sdk' }
+
+
+tasks.register('Integration', Test){
+    useTestNG() {
+        useDefaultListeners = true
+        suites 'src/test/suite/integration.xml'
+        // includeGroups 'smoke'
+    }
+    testLogging.events "passed", "skipped", "failed"
+    testLogging.showStandardStreams = true
+    beforeTest { descriptor ->
+        logger.lifecycle("Running test: " + descriptor)
+    }
+}
+
+tasks.register('Browserstack', Test){
+    useTestNG() {
+        useDefaultListeners = true
+        suites 'src/test/suite/android-browserstack.xml'
+//        jvmArgs "-javaagent:${browserstackSDKArtifact.file}"
+        // includeGroups 'smoke'
+    }
+    testLogging.events "passed", "skipped", "failed"
+    testLogging.showStandardStreams = true
+    beforeTest { descriptor ->
+        logger.lifecycle("Running test: " + descriptor)
+    }
+}
+
+tasks.register('E2E', Test){
+    useTestNG() {
+        useDefaultListeners = true
+        suites 'src/test/suite/android-local.xml'
+        // includeGroups 'smoke'
+    }
+    testLogging.events "passed", "skipped", "failed"
+    testLogging.showStandardStreams = true
+    beforeTest { descriptor ->
+        logger.lifecycle("Running test: " + descriptor)
+    }
+}
+
+javadoc {
+    source = project.sourceSets.main.java.srcDirs
+    options.linkSource true
+    failOnError false
+}
+
+gradle.startParameter.continueOnFailure = true

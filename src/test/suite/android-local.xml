@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="End To End Testing" allow-return-values="true" parallel="tests" thread-count="1">
+    <listeners>
+        <listener class-name="com.reporting.Listeners.TestListener"/>
+        <listener class-name="com.reporting.Listeners.AnnotationTransformer"/>
+    </listeners>
+<!--    <test name="E2E Tests iOS">-->
+<!--        <parameter name="device" value="iPhone14"/>-->
+<!--        <parameter name="apps" value="N"/>-->
+<!--        <classes>-->
+<!--            <class name="com.TestDefinitionLayer.TC_Test_SauseLabsApp"/>-->
+<!--        </classes>-->
+<!--    </test>-->
+    <test name="E2E Tests">
+        <parameter name="device" value="JOY4"/>
+        <parameter name="email" value="ledinhcuong99@gmail.com"/>
+        <parameter name="password" value="test1234"/>
+        <parameter name="role" value="ADMIN"/>
+        <classes>
+            <class name="com.TestDefinitionLayer.TestRecords"/>
+            <class name="com.TestDefinitionLayer.TestStats"/>
+        </classes>
+    </test>
+</suite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Integration Tests" allow-return-values="true" parallel="tests" thread-count="2">
+    <listeners>
+        <listener class-name="com.reporting.Listeners.TestListener"/>
+        <listener class-name="com.reporting.Listeners.AnnotationTransformer"/>
+    </listeners>
+<!--    <test name="E2E Tests iOS">-->
+<!--        <parameter name="device" value="iPhone14"/>-->
+<!--        <parameter name="apps" value="N"/>-->
+<!--        <classes>-->
+<!--            <class name="com.TestDefinitionLayer.TC_Test_SauseLabsApp"/>-->
+<!--        </classes>-->
+<!--    </test>-->
+    <test name="Integration Tests">
+        <parameter name="petId" value="18934561245"/>
+        <classes>
+            <class name="com.ServiceLayer.API_Test"/>
+        </classes>
+    </test>
+</suite>
